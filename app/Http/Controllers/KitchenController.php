@@ -8,6 +8,7 @@ use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\OrderStatus;
+use App\Models\RtcServingMovement;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -31,7 +32,7 @@ class KitchenController extends Controller
         // Backup for the scheduler: drop prepared online orders nobody picked up by closing time
         Order::cancelUnclaimedPickupsThrottled();
 
-        $orders =Order::with(['orderStatus', 'customer', 'walkInOrder', 'onlineOrder', 'details.menuItem'])
+        $orders =Order::with(['orderStatus', 'customer', 'walkInOrder.placedBy', 'onlineOrder', 'details.menuItem'])
             ->where(function ($query) {
                 $query->whereHas('orderStatus', function ($q) {
                     $q->whereIn('status_name', ['Pending', 'Preparing', 'Ready']);
@@ -51,7 +52,9 @@ class KitchenController extends Controller
             // Online pre-orders stay invisible to the kitchen until a cashier
             // has verified the down-payment and approved them (Module 23).
             ->releasedToKitchen()
-            ->orderByDesc('created_at')
+            // First come, first served: the oldest order sits at the top of each column and
+            // newer orders join at the bottom (Pending · Online is re-sorted by pickup time)
+            ->orderBy('created_at')
             ->get()
             ->map(fn (Order $order) => $this->serializeOrder($order));
 
@@ -106,7 +109,7 @@ class KitchenController extends Controller
             $order->update(['order_status_id' => $newStatus->id]);
         }
 
-        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder', 'details.menuItem']);
+        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder.placedBy', 'details.menuItem']);
 
         return response()->json([
             'message' => "Order #{$order->order_number} has been marked as {$order->kitchen_status_label}.",
@@ -164,7 +167,7 @@ class KitchenController extends Controller
             $order->update(['order_status_id' => $previous->id]);
         }
 
-        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder', 'details.menuItem']);
+        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder.placedBy', 'details.menuItem']);
 
         return response()->json([
             'message' => "Order #{$order->order_number} reverted to {$order->kitchen_status_label}.",
@@ -194,7 +197,7 @@ class KitchenController extends Controller
 
         $detail->update(['prepared_at' => $detail->prepared_at ? null : now()]);
 
-        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder', 'details.menuItem']);
+        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder.placedBy', 'details.menuItem']);
 
         return response()->json([
             'message' => $detail->prepared_at
@@ -239,7 +242,7 @@ class KitchenController extends Controller
             ),
         ]);
 
-        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder', 'details.menuItem']);
+        $order->refresh()->load(['orderStatus', 'customer', 'walkInOrder.placedBy', 'details.menuItem']);
 
         return response()->json([
             'message' => "Order #{$order->order_number}'s prep time was extended by " . self::PREP_EXTENSION_STEP_MINUTES . ' minutes.',
@@ -288,7 +291,11 @@ class KitchenController extends Controller
                     continue;
                 }
 
-                $menuItem->rtcStock?->increment('servings', $qty);
+                if ($menuItem->rtcStock) {
+                    $before = (float) $menuItem->rtcStock->servings;
+                    $menuItem->rtcStock->increment('servings', $qty);
+                    RtcServingMovement::record($menuItem, $lockedOrder, 'returned', (int) $qty, $before);
+                }
             }
 
             $details->each(fn ($detail) => $detail->update(['rtc_deducted_at' => null]));
@@ -371,7 +378,10 @@ class KitchenController extends Controller
                 }
 
                 if ($menuItem->isRtcTracked()) {
+                    $before = (float) $menuItem->rtcStock->servings;
                     $menuItem->rtcStock->decrement('servings', $neededQty);
+                    // History for the Inventory Report: e.g. Menudo 35 → 25 for this order of 10
+                    RtcServingMovement::record($menuItem, $lockedOrder, 'used', (int) $neededQty, $before);
                 }
 
                 $details->where('menu_item_id', $menuItemId)
@@ -395,6 +405,9 @@ class KitchenController extends Controller
             'id'                    => $order->id,
             'order_number'          => $order->order_number,
             'customer_name'         => $order->customer?->full_name ?? 'Walk-in',
+            // Walk-in orders: the food server who took the order (shown instead of the customer)
+            'is_walk_in'            => $order->walkInOrder !== null,
+            'served_by'             => $order->walkInOrder?->placedBy?->name,
             'order_type'            => $order->service_type,
             'order_type_label'      => $order->order_type_label,
             'table_number'          => $order->walkInOrder?->table_number,

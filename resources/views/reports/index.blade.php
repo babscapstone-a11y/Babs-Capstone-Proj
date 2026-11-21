@@ -17,7 +17,7 @@
     if ($filters['date_range'] === 'custom') {
         $rangeLabel = $data['meta']['from']->format('M d, Y').' – '.$data['meta']['to']->format('M d, Y');
     }
-    $categoryLabels = ['all' => 'All Categories', 'food' => 'Food Category', 'beverage' => 'Beverage Category', 'rtc' => 'RTC Raw Meat'];
+    $categoryLabels = ['all' => 'All Categories', 'food' => 'Food Category', 'beverage' => 'Beverage Category', 'rtc' => 'RTC Raw Materials'];
 @endphp
 
 @section('styles')
@@ -113,7 +113,7 @@
         <i class="fas fa-sack-dollar"></i> Sales Report
     </a>
     <a href="{{ route('reports.index', ['type' => 'inventory']) }}" class="report-tab {{ $type === 'inventory' ? 'active' : '' }}"
-       @if($type === 'inventory') aria-current="page" @endif title="Current RTC raw meat and beverage stock information">
+       @if($type === 'inventory') aria-current="page" @endif title="Current RTC raw material and beverage stock information">
         <i class="fas fa-boxes-stacked"></i> Inventory Report
     </a>
     <a href="{{ route('reports.index', ['type' => 'orders']) }}" class="report-tab {{ $type === 'orders' ? 'active' : '' }}"
@@ -179,7 +179,7 @@
                     <label class="form-label">Category</label>
                     <select name="category" class="form-select" onchange="autoSubmit()">
                         <option value="all" @selected($filters['category'] === 'all')>All Categories</option>
-                        <option value="rtc" @selected($filters['category'] === 'rtc')>RTC Raw Meat</option>
+                        <option value="rtc" @selected($filters['category'] === 'rtc')>RTC Raw Materials</option>
                         <option value="beverage" @selected($filters['category'] === 'beverage')>Beverage</option>
                     </select>
                 </div>
@@ -217,11 +217,11 @@
 @if($type === 'sales')
     <div class="summary-grid">
         <div class="stat-card accent-primary"><div class="stat-label">Total Sales</div><div class="stat-value">₱{{ number_format($data['summary']['total_sales'], 2) }}</div></div>
-        <div class="stat-card"><div class="stat-label">Total Purchases</div><div class="stat-value">₱{{ number_format($data['summary']['total_purchases'], 2) }}</div></div>
+        <div class="stat-card"><div class="stat-label">Expense</div><div class="stat-value">₱{{ number_format($data['summary']['total_purchases'], 2) }}</div></div>
         <div class="stat-card accent-amber"><div class="stat-label">Total Discounts</div><div class="stat-value">₱{{ number_format($data['summary']['total_discounts'], 2) }}</div></div>
         <div class="stat-card accent-green"><div class="stat-label">Net Sales</div><div class="stat-value">₱{{ number_format($data['summary']['net_sales'], 2) }}</div></div>
         @php $grossProfit = $data['summary']['gross_profit']; @endphp
-        <div class="stat-card {{ $grossProfit < 0 ? 'accent-primary' : 'accent-green' }}" title="Net Sales minus Total Purchases"><div class="stat-label">Gross Profit</div><div class="stat-value">{{ $grossProfit < 0 ? '−' : '' }}₱{{ number_format(abs($grossProfit), 2) }}</div></div>
+        <div class="stat-card {{ $grossProfit < 0 ? 'accent-primary' : 'accent-green' }}" title="Net Sales minus Expense"><div class="stat-label">Gross Profit</div><div class="stat-value">{{ $grossProfit < 0 ? '−' : '' }}₱{{ number_format(abs($grossProfit), 2) }}</div></div>
     </div>
 
     <div class="card" style="margin-bottom:1.5rem"><div class="card-header"><h3 class="card-title">Sales Performance</h3></div>
@@ -275,7 +275,7 @@
         <div class="stat-card"><div class="stat-label">Total Inventory Items</div><div class="stat-value">{{ $data['summary']['total_items'] }}</div></div>
         <div class="stat-card accent-amber"><div class="stat-label">Low Stock Items</div><div class="stat-value">{{ $data['summary']['low_stock_items'] }}</div></div>
         <div class="stat-card accent-primary"><div class="stat-label">Out of Stock Items</div><div class="stat-value">{{ $data['summary']['out_of_stock_items'] }}</div></div>
-        <div class="stat-card"><div class="stat-label">Raw Meat Items</div><div class="stat-value">{{ $data['summary']['raw_meat_items'] }}</div></div>
+        <div class="stat-card"><div class="stat-label">Raw Material Items</div><div class="stat-value">{{ $data['summary']['raw_meat_items'] }}</div></div>
         <div class="stat-card"><div class="stat-label">Beverage Items</div><div class="stat-value">{{ $data['summary']['beverage_items'] }}</div></div>
         <div class="stat-card"><div class="stat-label">RTC Items</div><div class="stat-value">{{ $data['summary']['rtc_items'] }}</div></div>
     </div>
@@ -297,7 +297,7 @@
 
     @if($filters['category'] !== 'beverage')
         <div class="card" style="margin-bottom:1.5rem">
-            <div class="card-header"><h3 class="card-title"><i class="fas fa-drumstick-bite" style="color:var(--primary);margin-right:.4rem"></i>Raw Meat Inventory</h3></div>
+            <div class="card-header"><h3 class="card-title"><i class="fas fa-drumstick-bite" style="color:var(--primary);margin-right:.4rem"></i>Raw Materials Inventory</h3></div>
             <div class="card-body">
                 <div class="report-table-wrap">
                     <table class="report-table report-searchable">
@@ -315,7 +315,7 @@
                                     <td><span class="badge badge-{{ str_replace('_', '', $row['status_key']) }}">{{ $row['status'] }}</span></td>
                                 </tr>
                             @empty
-                                <tr class="empty-row"><td colspan="5">No RTC raw meat items found.</td></tr>
+                                <tr class="empty-row"><td colspan="5">No RTC raw material items found.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -372,6 +372,34 @@
                 </div>
             </div>
         </div>
+
+        {{-- Every change to a dish's servings: made by conversions, used by orders, returned on a revert, adjusted --}}
+        <div class="card" style="margin-bottom:1.5rem">
+            <div class="card-header"><h3 class="card-title"><i class="fas fa-clock-rotate-left" style="color:var(--primary);margin-right:.4rem"></i>RTC Servings History</h3>
+                <span style="font-size:.82rem;color:var(--muted);font-weight:500">{{ $rangeLabel }}</span>
+            </div>
+            <div class="card-body">
+                <div class="report-table-wrap">
+                    <table class="report-table">
+                        <thead><tr><th>Dish</th><th>Change</th><th>Before → After</th><th>Reason</th><th>By</th><th>Timestamp</th></tr></thead>
+                        <tbody>
+                            @forelse($data['serving_rows'] as $s)
+                                <tr>
+                                    <td>{{ $s['dish'] }}</td>
+                                    <td style="font-weight:700;color:{{ $s['change'] < 0 ? 'var(--primary)' : '#16A34A' }}">{{ $s['change'] > 0 ? '+' : '' }}{{ number_format($s['change'], 0) }}</td>
+                                    <td style="white-space:nowrap">{{ $s['before'] !== null && $s['after'] !== null ? number_format($s['before'], 0).' → '.number_format($s['after'], 0) : '—' }}</td>
+                                    <td>{{ $s['reason'] }}</td>
+                                    <td>{{ $s['by'] }}</td>
+                                    <td>{{ $s['timestamp']?->format('M d, Y h:i A') }}</td>
+                                </tr>
+                            @empty
+                                <tr class="empty-row"><td colspan="6">No servings were made, used, or adjusted in this period.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     @endif
 
     <div class="card">
@@ -381,20 +409,23 @@
         <div class="card-body">
             <div class="report-table-wrap">
                 <table class="report-table" id="reportTable">
-                    <thead><tr><th>Date</th><th>Item</th><th>Qty Purchased</th><th>Qty Added/Adjusted</th><th>Transaction Type</th><th>Administrator</th><th>Timestamp</th></tr></thead>
+                    <thead><tr><th>Date</th><th>Item</th><th>Qty Purchased</th><th>Qty Added/Adjusted</th><th>Before → After</th><th>Transaction Type</th><th>Administrator</th><th>Timestamp</th></tr></thead>
                     <tbody>
+                        @php $qty = fn ($n) => rtrim(rtrim(number_format($n, 2), '0'), '.'); @endphp
                         @forelse($data['transactions'] as $t)
                             <tr>
                                 <td>{{ $t['date'] }}</td>
                                 <td>{{ $t['item'] }}</td>
                                 <td>{{ $t['qty_purchased'] !== null ? number_format($t['qty_purchased'], 2) : '—' }}</td>
-                                <td>{{ number_format($t['qty_added'], 2) }}</td>
+                                <td>{{ $t['qty_added'] > 0 ? '+' : '' }}{{ number_format($t['qty_added'], 2) }}</td>
+                                {{-- the item's stock before and after, e.g. Pork 10 → 8 kg --}}
+                                <td style="white-space:nowrap">{{ isset($t['before'], $t['after']) ? $qty($t['before']).' → '.$qty($t['after']) : '—' }}</td>
                                 <td>{{ $t['type'] }}</td>
                                 <td>{{ $t['admin'] }}</td>
                                 <td>{{ $t['timestamp']?->format('M d, Y h:i A') }}</td>
                             </tr>
                         @empty
-                            <tr class="empty-row"><td colspan="7">No stock-in, adjustment, or conversion records found for the selected filters.</td></tr>
+                            <tr class="empty-row"><td colspan="8">No stock-in, adjustment, or conversion records found for the selected filters.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -491,7 +522,7 @@
             <h3 class="modal-title" id="printSectionsTitle">Print Inventory Report</h3>
             <p class="modal-desc" style="margin-bottom:1rem">Choose what to include in the printout.</p>
             <div class="print-section-options">
-                <label><input type="checkbox" class="print-section" value="raw" @checked($filters['category'] !== 'beverage')> <i class="fas fa-drumstick-bite"></i> Raw Meat</label>
+                <label><input type="checkbox" class="print-section" value="raw" @checked($filters['category'] !== 'beverage')> <i class="fas fa-drumstick-bite"></i> Raw Materials</label>
                 <label><input type="checkbox" class="print-section" value="beverage" @checked($filters['category'] !== 'rtc')> <i class="fas fa-bottle-water"></i> Beverages</label>
                 <label><input type="checkbox" class="print-section" value="rtc" @checked($filters['category'] !== 'beverage')> <i class="fas fa-utensils"></i> RTC Items</label>
             </div>

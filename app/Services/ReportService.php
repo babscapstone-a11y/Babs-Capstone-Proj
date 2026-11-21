@@ -10,6 +10,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderStatus;
 use App\Models\Payment;
 use App\Models\RtcConversion;
+use App\Models\RtcServingMovement;
 use App\Models\StockIn;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Carbon;
@@ -80,7 +81,7 @@ class ReportService
         $transactionCount = $payments->count();
 
         // Total Purchases: what was spent stocking in inventory over the same period.
-        // Menu categories map onto stock types (food is made from RTC raw meat).
+        // Menu categories map onto stock types (food is made from RTC raw material).
         $totalPurchases = (float) StockIn::query()
             ->whereBetween('purchase_date', [$from->toDateString(), $to->toDateString()])
             ->when($category !== 'all', fn ($q) => $q->ofType($category === 'beverage' ? 'beverage' : 'rtc'))
@@ -279,8 +280,8 @@ class ReportService
                 'status_key'   => $m->rtc_servings_status,
             ])->values();
 
-        // Same counts as the Dashboard's Inventory Items card: the total is raw meat +
-        // beverages + RTC items; low/out of stock cover raw meat and beverages only.
+        // Same counts as the Dashboard's Inventory Items card: the total is raw material +
+        // beverages + RTC items; low/out of stock cover raw material and beverages only.
         $rawMeatCount  = InventoryItem::rtc()->count();
         $beverageCount = InventoryItem::beverage()->count();
         $rtcItemCount  = MenuItem::rtcTracked()->count();
@@ -303,40 +304,59 @@ class ReportService
                 'item'          => $po->inventoryItem?->item_name ?? '—',
                 'qty_purchased' => (float) $po->quantity_purchased,
                 'qty_added'     => (float) ($po->new_quantity - $po->previous_quantity),
+                'before'        => (float) $po->previous_quantity,
+                'after'         => (float) $po->new_quantity,
                 'type'          => 'Stock-In',
                 'admin'         => $po->recorder?->name ?: '—',
                 'timestamp'     => $po->created_at,
             ]);
 
-        $conversions = RtcConversion::with(['details.inventoryItem', 'converter.staff'])
+        /*
+         * Two separate histories:
+         *  - Inventory Transactions: stock of raw materials and beverages (kg, pieces) —
+         *    stock-ins, stock adjustments, and the raw materials each conversion used up.
+         *  - RTC Servings History: servings of each dish — made by conversions, used by orders,
+         *    given back when the kitchen reverts an order, and servings adjustments.
+         */
+        $conversions = RtcConversion::with(['details.inventoryItem', 'menuItem', 'converter.staff'])
             ->whereBetween('created_at', [$from, $to])
-            ->when($category !== 'all', fn ($q) => $q->whereHas('details.inventoryItem', fn ($iq) => $iq->where('item_type', $category)))
-            ->get()
-            ->map(fn (RtcConversion $c) => [
+            ->get();
+
+        // One row per raw material a conversion used (e.g. Pork -2 kg, 10 → 8)
+        $conversionUsage = $conversions->flatMap(fn (RtcConversion $c) => $c->details
+            ->filter(fn ($d) => $category === 'all' || $d->inventoryItem?->item_type === $category)
+            ->map(fn ($d) => [
                 'date'          => $c->created_at?->format('Y-m-d'),
-                'item'          => $c->meat_names,
+                'item'          => $d->inventoryItem?->item_name ?? '—',
                 'qty_purchased' => null,
-                'qty_added'     => (float) ($c->new_servings - $c->previous_servings),
-                'type'          => 'RTC Conversion',
+                'qty_added'     => -(float) $d->raw_quantity_used,
+                'before'        => $d->previous_raw_stock !== null ? (float) $d->previous_raw_stock : null,
+                'after'         => $d->remaining_raw_stock !== null ? (float) $d->remaining_raw_stock : null,
+                'type'          => 'RTC Conversion'.($c->menuItem ? ' (→ '.$c->menuItem->menu_name.')' : ''),
                 'admin'         => $c->converter?->name ?: '—',
                 'timestamp'     => $c->created_at,
-            ]);
+            ]));
 
-        $adjustments = InventoryAdjustment::with(['inventoryItem', 'adjuster.staff'])
+        $adjustments = InventoryAdjustment::with(['inventoryItem', 'menuItem', 'adjuster.staff'])
             ->whereBetween('created_at', [$from, $to])
-            ->when($category !== 'all', fn ($q) => $q->whereHas('inventoryItem', fn ($iq) => $iq->where('item_type', $category)))
-            ->get()
+            ->get();
+
+        $stockAdjustments = $adjustments
+            ->reject(fn (InventoryAdjustment $a) => $a->isServings())
+            ->filter(fn (InventoryAdjustment $a) => $category === 'all' || $a->inventoryItem?->item_type === $category)
             ->map(fn (InventoryAdjustment $a) => [
                 'date'          => $a->created_at?->format('Y-m-d'),
-                'item'          => $a->inventoryItem?->item_name ?? '—',
+                'item'          => $a->subject_name,
                 'qty_purchased' => null,
                 'qty_added'     => (float) $a->quantity_adjusted,
+                'before'        => $a->quantity_before !== null ? (float) $a->quantity_before : null,
+                'after'         => $a->quantity_after !== null ? (float) $a->quantity_after : null,
                 'type'          => 'Adjustment ('.$a->getTypeLabel().')',
                 'admin'         => $a->adjuster?->name ?: '—',
                 'timestamp'     => $a->created_at,
             ]);
 
-        $transactions = $stockIns->concat($conversions)->concat($adjustments);
+        $transactions = $stockIns->concat($conversionUsage)->concat($stockAdjustments);
 
         if ($search !== '') {
             $transactions = $transactions->filter(fn ($t) => stripos($t['item'], $search) !== false);
@@ -344,12 +364,60 @@ class ReportService
 
         $transactions = $transactions->sortByDesc('timestamp')->values();
 
+        // ── RTC Servings History (dishes made from raw materials; none under Beverages) ──
+        $servingRows = collect();
+
+        if ($category !== 'beverage') {
+            $servingRows = $conversions
+                ->filter(fn (RtcConversion $c) => $c->menuItem)
+                ->map(fn (RtcConversion $c) => [
+                    'dish'      => $c->menuItem->menu_name,
+                    'change'    => (float) ($c->new_servings - $c->previous_servings),
+                    'before'    => (float) $c->previous_servings,
+                    'after'     => (float) $c->new_servings,
+                    'reason'    => 'RTC Conversion (from '.$c->meat_names.')',
+                    'by'        => $c->converter?->name ?: '—',
+                    'timestamp' => $c->created_at,
+                ])
+                ->concat(RtcServingMovement::with(['menuItem', 'order', 'recorder.staff'])
+                    ->whereBetween('created_at', [$from, $to])
+                    ->get()
+                    ->map(fn (RtcServingMovement $m) => [
+                        'dish'      => $m->menuItem?->menu_name ?? '—',
+                        'change'    => $m->movement_type === 'used' ? -$m->servings : (float) $m->servings,
+                        'before'    => (float) $m->previous_servings,
+                        'after'     => (float) $m->new_servings,
+                        'reason'    => ($m->movement_type === 'used' ? 'Order' : 'Order Reverted')
+                                       .($m->order ? ' #'.$m->order->order_number : ''),
+                        'by'        => $m->recorder?->name ?: '—',
+                        'timestamp' => $m->created_at,
+                    ]))
+                ->concat($adjustments
+                    ->filter(fn (InventoryAdjustment $a) => $a->isServings())
+                    ->map(fn (InventoryAdjustment $a) => [
+                        'dish'      => $a->subject_name,
+                        'change'    => (float) $a->quantity_adjusted,
+                        'before'    => $a->quantity_before !== null ? (float) $a->quantity_before : null,
+                        'after'     => $a->quantity_after !== null ? (float) $a->quantity_after : null,
+                        'reason'    => 'Adjustment ('.$a->getTypeLabel().')',
+                        'by'        => $a->adjuster?->name ?: '—',
+                        'timestamp' => $a->created_at,
+                    ]));
+
+            if ($search !== '') {
+                $servingRows = $servingRows->filter(fn ($r) => stripos($r['dish'], $search) !== false);
+            }
+
+            $servingRows = $servingRows->sortByDesc('timestamp')->values();
+        }
+
         return [
             'summary'       => $summary,
             'rtc_rows'      => $rtcRows,
             'beverage_rows' => $beverageRows,
             'rtc_item_rows' => $rtcItemRows,
             'transactions'  => $transactions,
+            'serving_rows'  => $servingRows,
             'meta'          => ['from' => $from, 'to' => $to, 'category' => $category],
         ];
     }

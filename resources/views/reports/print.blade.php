@@ -102,7 +102,7 @@
         @php
             $dateRangeLabels = ['today' => 'Today', 'yesterday' => 'Yesterday', 'week' => 'This Week', 'month' => 'This Month', 'year' => 'This Year', 'custom' => 'Custom Range'];
             $rangeLabel = $dateRangeLabels[$filters['date_range']] ?? 'Today';
-            $categoryLabels = ['all' => 'All Categories', 'food' => 'Food Category', 'beverage' => 'Beverage Category', 'rtc' => 'RTC Raw Meat'];
+            $categoryLabels = ['all' => 'All Categories', 'food' => 'Food Category', 'beverage' => 'Beverage Category', 'rtc' => 'RTC Raw Materials'];
             $categoryLabel = $categoryLabels[$filters['category']] ?? 'All Categories';
 
             // Inventory: the sections picked in the print pop-up, else the ones the Category filter shows
@@ -111,7 +111,7 @@
                 'beverage' => $filters['category'] !== 'rtc',
                 'rtc'      => $filters['category'] !== 'beverage',
             ]));
-            $sectionLabels = ['raw' => 'Raw Meat', 'beverage' => 'Beverages', 'rtc' => 'RTC Items'];
+            $sectionLabels = ['raw' => 'Raw Materials', 'beverage' => 'Beverages', 'rtc' => 'RTC Items'];
         @endphp
 
         <div class="details-row">
@@ -132,7 +132,7 @@
         @if($type === 'sales')
             <div class="summary-cards">
                 <div class="sum-card"><div class="sl">Total Sales</div><div class="sv">₱{{ number_format($data['summary']['total_sales'], 2) }}</div></div>
-                <div class="sum-card"><div class="sl">Total Purchases</div><div class="sv">₱{{ number_format($data['summary']['total_purchases'], 2) }}</div></div>
+                <div class="sum-card"><div class="sl">Expense</div><div class="sv">₱{{ number_format($data['summary']['total_purchases'], 2) }}</div></div>
                 <div class="sum-card"><div class="sl">Total Discounts</div><div class="sv">₱{{ number_format($data['summary']['total_discounts'], 2) }}</div></div>
                 <div class="sum-card"><div class="sl">Net Sales</div><div class="sv">₱{{ number_format($data['summary']['net_sales'], 2) }}</div></div>
                 @php $grossProfit = $data['summary']['gross_profit']; @endphp
@@ -160,13 +160,13 @@
                 <div class="sum-card"><div class="sl">Total Inventory Items</div><div class="sv">{{ $data['summary']['total_items'] }}</div></div>
                 <div class="sum-card"><div class="sl">Low Stock Items</div><div class="sv">{{ $data['summary']['low_stock_items'] }}</div></div>
                 <div class="sum-card"><div class="sl">Out of Stock Items</div><div class="sv">{{ $data['summary']['out_of_stock_items'] }}</div></div>
-                <div class="sum-card"><div class="sl">Raw Meat Items</div><div class="sv">{{ $data['summary']['raw_meat_items'] }}</div></div>
+                <div class="sum-card"><div class="sl">Raw Material Items</div><div class="sv">{{ $data['summary']['raw_meat_items'] }}</div></div>
                 <div class="sum-card"><div class="sl">Beverage Items</div><div class="sv">{{ $data['summary']['beverage_items'] }}</div></div>
                 <div class="sum-card"><div class="sl">RTC Items</div><div class="sv">{{ $data['summary']['rtc_items'] }}</div></div>
             </div>
 
             @if(in_array('raw', $printSections, true))
-                <div class="section-title">Detailed Report — RTC Raw Meat</div>
+                <div class="section-title">Detailed Report — RTC Raw Materials</div>
                 <table class="rpt-tbl">
                     <thead><tr><th>Item</th><th>Current Stock</th><th>Unit</th><th>Threshold</th><th>Status</th></tr></thead>
                     <tbody>
@@ -205,16 +205,29 @@
                         @endforelse
                     </tbody>
                 </table>
+
+                <div class="section-title">RTC Servings History</div>
+                <table class="rpt-tbl">
+                    <thead><tr><th>Dish</th><th>Change</th><th>Before → After</th><th>Reason</th><th>By</th><th>Date &amp; Time</th></tr></thead>
+                    <tbody>
+                        @forelse($data['serving_rows'] as $s)
+                            <tr><td>{{ $s['dish'] }}</td><td>{{ $s['change'] > 0 ? '+' : '' }}{{ number_format($s['change'], 0) }}</td><td style="white-space:nowrap">{{ $s['before'] !== null && $s['after'] !== null ? number_format($s['before'], 0).' → '.number_format($s['after'], 0) : '—' }}</td><td>{{ $s['reason'] }}</td><td>{{ $s['by'] }}</td><td>{{ $s['timestamp']?->format('M d, Y h:i A') }}</td></tr>
+                        @empty
+                            <tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:1rem">No servings were made, used, or adjusted in this period.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             @endif
 
             <div class="section-title">Inventory Transactions</div>
             <table class="rpt-tbl">
-                <thead><tr><th>Date</th><th>Item</th><th>Qty Purchased</th><th>Qty Added/Adjusted</th><th>Type</th><th>Administrator</th></tr></thead>
+                <thead><tr><th>Date</th><th>Item</th><th>Qty Purchased</th><th>Qty Added/Adjusted</th><th>Before → After</th><th>Type</th><th>Administrator</th></tr></thead>
                 <tbody>
+                    @php $qty = fn ($n) => rtrim(rtrim(number_format($n, 2), '0'), '.'); @endphp
                     @forelse($data['transactions'] as $t)
-                        <tr><td>{{ $t['date'] }}</td><td>{{ $t['item'] }}</td><td>{{ $t['qty_purchased'] !== null ? number_format($t['qty_purchased'], 2) : '—' }}</td><td>{{ number_format($t['qty_added'], 2) }}</td><td>{{ $t['type'] }}</td><td>{{ $t['admin'] }}</td></tr>
+                        <tr><td>{{ $t['date'] }}</td><td>{{ $t['item'] }}</td><td>{{ $t['qty_purchased'] !== null ? number_format($t['qty_purchased'], 2) : '—' }}</td><td>{{ $t['qty_added'] > 0 ? '+' : '' }}{{ number_format($t['qty_added'], 2) }}</td><td style="white-space:nowrap">{{ isset($t['before'], $t['after']) ? $qty($t['before']).' → '.$qty($t['after']) : '—' }}</td><td>{{ $t['type'] }}</td><td>{{ $t['admin'] }}</td></tr>
                     @empty
-                        <tr><td colspan="6" style="text-align:center;color:#9CA3AF;padding:1rem">No transactions found for the selected filters.</td></tr>
+                        <tr><td colspan="7" style="text-align:center;color:#9CA3AF;padding:1rem">No transactions found for the selected filters.</td></tr>
                     @endforelse
                 </tbody>
             </table>

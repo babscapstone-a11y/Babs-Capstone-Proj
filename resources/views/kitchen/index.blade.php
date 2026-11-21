@@ -685,7 +685,9 @@
                 <button type="button" class="detail-close-btn" onclick="closeDetailModal()"><i class="fas fa-xmark"></i></button>
             </div>
             <div class="detail-meta-grid">
-                <div class="detail-meta-item"><div class="detail-meta-label">Customer</div><div class="detail-meta-value">${order.customer_name}</div></div>
+                ${order.is_walk_in
+                    ? `<div class="detail-meta-item"><div class="detail-meta-label">Food Server</div><div class="detail-meta-value">${order.served_by || '—'}</div></div>`
+                    : `<div class="detail-meta-item"><div class="detail-meta-label">Customer</div><div class="detail-meta-value">${order.customer_name}</div></div>`}
                 <div class="detail-meta-item"><div class="detail-meta-label">Order Type</div><div class="detail-meta-value">${order.order_type_label}${order.table_number ? ' · Table ' + order.table_number : ''}</div></div>
                 <div class="detail-meta-item"><div class="detail-meta-label">Order Time</div><div class="detail-meta-value">${formatTime(order.created_at)}</div></div>
                 <div class="detail-meta-item"><div class="detail-meta-label">Total Items</div><div class="detail-meta-value">${order.item_count}</div></div>
