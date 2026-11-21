@@ -1,13 +1,13 @@
 {{--
-    Shared "Adjust Stock" modal (Raw Meats, RTC Units, Beverages). Self-contained: own styles + script.
+    Shared "Adjust Stock" modal (Raw Materials, RTC Units, Beverages). Self-contained: own styles + script.
     Posts to inventory.adjustments.store, then the page reloads with a success message.
 
     @include('inventory.partials.adjust-modal', [
         'field'      => 'inventory_item_id' | 'menu_item_id',   // stock item, or a menu item's RTC servings
-        'itemLabel'  => 'Raw Meat Item',
+        'itemLabel'  => 'Raw Material Item',
         'options'    => [['id' => 1, 'name' => 'Beef', 'qty' => 8.0, 'unit' => 'Kg'], ...],
         'decimals'   => 2,                                      // 0 for whole units (bottles, servings)
-        'searchHint' => 'Search raw meat items…',
+        'searchHint' => 'Search raw material items…',
     ])
     Open with openAdjust() or openAdjustFor(id) (e.g. from a table row).
 --}}

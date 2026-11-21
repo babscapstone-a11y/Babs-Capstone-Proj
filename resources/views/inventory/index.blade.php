@@ -101,7 +101,7 @@
     <div class="page-header">
         <div>
             <div class="page-title"><i class="fas fa-boxes-stacked"></i> Stock Inventory</div>
-            <div class="page-sub">Monitor and manage RTC raw meat and beverage inventory</div>
+            <div class="page-sub">Monitor and manage RTC raw material and beverage inventory</div>
         </div>
         <div class="header-actions">
             <a href="{{ route('inventory.restocking') }}" class="btn btn-amber">
@@ -116,7 +116,7 @@
         </div>
     </div>
 
-    {{-- ── Tabs: Raw Meat, RTC Items, Beverages, Low Stock, Out of Stock ── --}}
+    {{-- ── Tabs: Raw Material, RTC Items, Beverages, Low Stock, Out of Stock ── --}}
     @include('inventory.partials.tabs', ['active' => 'overview'])
 
     {{-- ── Low Stock (left) and Out of Stock (right) ── --}}
@@ -137,7 +137,7 @@
                     <div class="activity-icon {{ $tone }}"><i class="fas {{ $item->item_type === 'rtc' ? 'fa-drumstick-bite' : 'fa-bottle-water' }}"></i></div>
                     <div class="activity-body">
                         <div class="activity-name">{{ $item->item_name }}</div>
-                        <div class="activity-meta">{{ $item->item_type === 'rtc' ? 'Raw Meat' : 'Beverage' }} &bull; Reorder level {{ number_format($item->reorder_level, $decimals) }} @unit($item->unit)</div>
+                        <div class="activity-meta">{{ $item->item_type === 'rtc' ? 'Raw Material' : 'Beverage' }} &bull; Reorder level {{ number_format($item->reorder_level, $decimals) }} @unit($item->unit)</div>
                     </div>
                     <div class="alert-qty">
                         <div class="now {{ $tone }}">{{ number_format($item->quantity, $decimals) }} @unit($item->unit) left</div>
@@ -250,7 +250,7 @@
                     <label class="type-option {{ old('item_type', 'rtc') === 'rtc' ? 'active' : '' }}" data-type="rtc">
                         <input type="radio" name="item_type" value="rtc" {{ old('item_type', 'rtc') === 'rtc' ? 'checked' : '' }}>
                         <i class="fas fa-drumstick-bite"></i>
-                        <span class="label">Raw Meat</span>
+                        <span class="label">Raw Material</span>
                     </label>
                     <label class="type-option {{ old('item_type') === 'beverage' ? 'active' : '' }}" data-type="beverage">
                         <input type="radio" name="item_type" value="beverage" {{ old('item_type') === 'beverage' ? 'checked' : '' }}>
@@ -315,7 +315,7 @@
                     <label class="type-option active" data-type="rtc">
                         <input type="radio" name="si_item_type" value="rtc" checked>
                         <i class="fas fa-drumstick-bite"></i>
-                        <span class="label">Raw Meat</span>
+                        <span class="label">Raw Material</span>
                     </label>
                     <label class="type-option" data-type="beverage">
                         <input type="radio" name="si_item_type" value="beverage">

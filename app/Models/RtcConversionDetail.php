@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One raw meat used in a conversion: how much was used, the portion per serving, and the meat's
+ * One raw material used in a conversion: how much was used, the portion per serving, and the meat's
  * stock before and after. Its date is the conversion's, so it has no timestamps of its own.
  */
 class RtcConversionDetail extends Model

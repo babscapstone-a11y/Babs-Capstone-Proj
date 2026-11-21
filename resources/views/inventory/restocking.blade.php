@@ -105,7 +105,7 @@
         @else
         <div class="stat-card"><div class="stat-icon red"><i class="fas fa-circle-xmark"></i></div><div class="stat-value">{{ $totalCount }}</div><div class="stat-label">Total Out of Stock</div></div>
         @endif
-        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-drumstick-bite"></i></div><div class="stat-value">{{ $rawMeatCount }}</div><div class="stat-label">Raw Meat</div></div>
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-drumstick-bite"></i></div><div class="stat-value">{{ $rawMeatCount }}</div><div class="stat-label">Raw Materials</div></div>
         <div class="stat-card"><div class="stat-icon violet"><i class="fas fa-bottle-water"></i></div><div class="stat-value">{{ $beverageCount }}</div><div class="stat-label">Beverages</div></div>
     </div>
 
@@ -117,7 +117,7 @@
         </div>
         <select name="type" class="filter-select">
             <option value="">All Types</option>
-            <option value="rtc" {{ request('type') === 'rtc' ? 'selected' : '' }}>Raw Meat</option>
+            <option value="rtc" {{ request('type') === 'rtc' ? 'selected' : '' }}>Raw Materials</option>
             <option value="beverage" {{ request('type') === 'beverage' ? 'selected' : '' }}>Beverage</option>
         </select>
         <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-search"></i> Filter</button>

@@ -59,7 +59,7 @@
     <div class="page-header">
         <div>
             <div class="page-title"><i class="fas fa-arrows-rotate"></i> RTC Conversion History</div>
-            <div class="page-sub">Raw meat → RTC serving conversion records</div>
+            <div class="page-sub">Raw material → RTC serving conversion records</div>
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <a href="{{ route('inventory.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
@@ -100,7 +100,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {{-- One row per conversion; a dish made from several raw meats lists each meat on its own line --}}
+                    {{-- One row per conversion; a dish made from several raw materials lists each meat on its own line --}}
                     @forelse($conversions as $c)
                     <tr>
                         <td>@foreach($c->details as $l)<div style="font-weight:700">{{ $l->inventoryItem?->item_name ?? '—' }}</div>@endforeach</td>
@@ -128,7 +128,7 @@
     </div>
 </div>
 
-{{-- Convert Raw Meat → RTC Servings (shared form) --}}
+{{-- Convert Raw Material → RTC Servings (shared form) --}}
 @include('inventory.partials.convert-modal', ['menuItems' => $menuItems, 'rawItems' => $rtcItems, 'submitClass' => 'btn-blue'])
 @endsection
 

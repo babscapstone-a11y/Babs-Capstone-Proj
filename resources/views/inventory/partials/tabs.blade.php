@@ -8,7 +8,7 @@
     $active = $active ?? null;
     $tabs = [
         'overview'     => ['Overview',       'fa-boxes-stacked',      route('inventory.index'), null],
-        'raw'          => ['Raw Meat',       'fa-drumstick-bite',     route('inventory.rtc'), \App\Models\InventoryItem::rtc()->count()],
+        'raw'          => ['Raw Materials',     'fa-drumstick-bite',     route('inventory.rtc'), \App\Models\InventoryItem::rtc()->count()],
         'rtc'          => ['RTC Items',      'fa-utensils',           route('inventory.rtc-inventory'), \App\Models\MenuItem::rtcTracked()->count()],
         'beverages'    => ['Beverage Items', 'fa-bottle-water',       route('inventory.beverages'), \App\Models\InventoryItem::beverage()->count()],
     ];

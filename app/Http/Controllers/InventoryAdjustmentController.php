@@ -41,7 +41,7 @@ class InventoryAdjustmentController extends Controller
     }
 
     /**
-     * Records a stock deduction on either a stock item's quantity (raw meat / beverage —
+     * Records a stock deduction on either a stock item's quantity (raw material / beverage —
      * inventory_item_id) or a menu item's RTC servings (menu_item_id), then returns to the
      * page it came from. Adjustments only ever remove stock (adding stock is Stock-In or an
      * RTC conversion); the chosen adjustment type is the reason, with optional remarks.

@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * One conversion of raw meat into RTC servings of a dish: how many servings it produced and the
- * dish's servings before and after. The raw meats used are its details (RtcConversionDetail), one per meat.
+ * One conversion of raw material into RTC servings of a dish: how many servings it produced and the
+ * dish's servings before and after. The raw materials used are its details (RtcConversionDetail), one per meat.
  */
 class RtcConversion extends Model
 {
@@ -38,7 +38,7 @@ class RtcConversion extends Model
         return $this->belongsTo(User::class, 'converted_by');
     }
 
-    /** "Pork, Pork Belly" — the raw meats used */
+    /** "Pork, Pork Belly" — the raw materials used */
     public function getMeatNamesAttribute(): string
     {
         return $this->details->map(fn (RtcConversionDetail $d) => $d->inventoryItem?->item_name ?? '—')->implode(', ');

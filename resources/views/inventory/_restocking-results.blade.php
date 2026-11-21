@@ -22,7 +22,7 @@
                 <tr>
                     <td style="color:var(--muted);font-size:.78rem">{{ $i + 1 }}</td>
                     <td><div style="font-weight:700">{{ $item->item_name }}</div></td>
-                    <td><span class="badge {{ $item->item_type === 'rtc' ? 'badge-rtc' : 'badge-bev' }}">{{ $item->item_type === 'rtc' ? 'Raw Meat' : 'Beverage' }}</span></td>
+                    <td><span class="badge {{ $item->item_type === 'rtc' ? 'badge-rtc' : 'badge-bev' }}">{{ $item->item_type === 'rtc' ? 'Raw Material' : 'Beverage' }}</span></td>
                     <td>
                         @php $decimals = $item->item_type === 'rtc' ? 2 : 0; @endphp
                         <div style="font-weight:700;font-size:.95rem">{{ number_format($item->quantity, $decimals) }}</div>

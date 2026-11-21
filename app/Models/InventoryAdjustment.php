@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A manual stock correction. Points at either a stock item (raw meat / beverage quantity)
+ * A manual stock correction. Points at either a stock item (raw material / beverage quantity)
  * or a menu item (its RTC servings).
  */
 class InventoryAdjustment extends Model
@@ -49,14 +49,14 @@ class InventoryAdjustment extends Model
         return $this->isServings() ? ($this->menuItem?->menu_name ?? '—') : ($this->inventoryItem?->item_name ?? '—');
     }
 
-    /** "Raw Meat", "Beverage" or "RTC Servings". */
+    /** "Raw Material", "Beverage" or "RTC Servings". */
     public function getSubjectKindAttribute(): string
     {
         if ($this->isServings()) {
             return 'RTC Servings';
         }
 
-        return $this->inventoryItem?->item_type === 'beverage' ? 'Beverage' : 'Raw Meat';
+        return $this->inventoryItem?->item_type === 'beverage' ? 'Beverage' : 'Raw Material';
     }
 
     /** Short unit for display ("Kg", "Piece", "srv"). */

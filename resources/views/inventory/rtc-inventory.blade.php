@@ -81,7 +81,7 @@
     <div class="page-header">
         <div>
             <div class="page-title"><i class="fas fa-utensils"></i> RTC Units</div>
-            <div class="page-sub">Track ready-to-cook servings converted from raw meat stock</div>
+            <div class="page-sub">Track ready-to-cook servings converted from raw material stock</div>
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <a href="{{ route('inventory.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
@@ -133,7 +133,7 @@
     'decimals' => 0, 'searchHint' => 'Search menu items…',
 ])
 
-{{-- Convert Raw Meat → RTC Servings (shared form) --}}
+{{-- Convert Raw Material → RTC Servings (shared form) --}}
 @include('inventory.partials.convert-modal', ['menuItems' => $menuItems, 'rawItems' => $rawItems, 'submitClass' => 'btn-primary'])
 @endsection
 

@@ -1,6 +1,6 @@
 {{--
-    Convert Raw Meat → RTC Servings form + its review step. Shared by the RTC Inventory and
-    Conversion History pages. A dish can use several raw meats (+ Add Another Raw Meat), each with
+    Convert Raw Material → RTC Servings form + its review step. Shared by the RTC Inventory and
+    Conversion History pages. A dish can use several raw materials (+ Add Another Raw Material), each with
     its own raw quantity (kg, or pieces) and portion per serving (grams, or pieces).
     Open with cvOpen(), or cvOpenFor(menuItemId, portion, portionUnit) to preselect a dish.
     Needs: $menuItems, $rawItems, $submitClass (button colour class of the page).
@@ -35,7 +35,7 @@
 <div class="modal-backdrop" id="convertModal">
     <div class="modal">
         <div class="modal-hd">
-            <h3><i class="fas fa-arrows-rotate"></i> Convert Raw Meat → RTC Servings</h3>
+            <h3><i class="fas fa-arrows-rotate"></i> Convert Raw Material → RTC Servings</h3>
             <button type="button" class="modal-close-btn" onclick="closeLocalModal('convertModal')"><i class="fas fa-times"></i></button>
         </div>
         <form method="POST" action="{{ route('inventory.conversions.store') }}" id="convertForm">
@@ -61,7 +61,7 @@
                         @include('inventory.partials.convert-line', ['index' => $i, 'line' => $line])
                     @endforeach
                 </div>
-                <button type="button" class="btn btn-outline btn-sm cv-add" onclick="cvAddLine()"><i class="fas fa-plus"></i> Add Another Raw Meat</button>
+                <button type="button" class="btn btn-outline btn-sm cv-add" onclick="cvAddLine()"><i class="fas fa-plus"></i> Add Another Raw Material</button>
 
                 <div class="conv-calc" id="cvPreview" style="display:none">
                     <div class="calc-label"><i class="fas fa-calculator"></i> Conversion Preview</div>
@@ -96,7 +96,7 @@
                 <div class="calc-label"><i class="fas fa-calculator"></i> Summary</div>
                 <div class="conv-result"><span id="cvConfirmUnits">0</span> <span style="font-size:.8rem">RTC Servings</span></div>
                 <table class="cv-sum-table">
-                    <thead><tr><th>Raw Meat</th><th>Raw Used</th><th>Per Serving</th><th>Makes</th><th>Remaining</th></tr></thead>
+                    <thead><tr><th>Raw Material</th><th>Raw Used</th><th>Per Serving</th><th>Makes</th><th>Remaining</th></tr></thead>
                     <tbody id="cvConfirmRows"></tbody>
                 </table>
                 <div id="cvConfirmWarn"></div>
@@ -223,7 +223,7 @@
         const lines = rows().map(readLine);
         const seen = new Set();
         for (const l of lines) {
-            if (!l.chosen) return fail('Please select a raw meat item on every row.');
+            if (!l.chosen) return fail('Please select a raw material item on every row.');
             if (seen.has(l.opt.value)) return fail(l.name + ' is selected more than once.');
             seen.add(l.opt.value);
             if (l.raw <= 0) return fail(l.name + ': enter a raw quantity greater than 0.');

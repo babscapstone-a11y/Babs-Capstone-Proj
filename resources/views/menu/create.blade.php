@@ -248,7 +248,7 @@
                     <input type="checkbox" name="requires_rtc" value="1" {{ old('requires_rtc') ? 'checked' : '' }}>
                     <span>Requires RTC servings</span>
                 </label>
-                <div class="form-hint">Tick this for dishes made from converted raw meat (e.g. Pork Sisig). Their servings are counted, and they show as <strong>Sold Out</strong> until you convert stock for them in RTC Units. Leave it unticked for desserts and other dishes that aren't.</div>
+                <div class="form-hint">Tick this for dishes made from converted raw material (e.g. Pork Sisig). Their servings are counted, and they show as <strong>Sold Out</strong> until you convert stock for them in RTC Units. Leave it unticked for desserts and other dishes that aren't.</div>
             </div>
             <div class="form-group" id="beverageStockGroup">
                 <label for="beverage_inventory_item_id">Stock Item</label>

@@ -171,7 +171,7 @@
 
         {{-- Items: drafts print blank "Qty Bought / Amount Paid" columns to fill in while buying --}}
         @foreach([
-            ['type' => 'rtc',      'label' => 'RTC Raw Meat', 'decimals' => 2],
+            ['type' => 'rtc',      'label' => 'RTC Raw Materials', 'decimals' => 2],
             ['type' => 'beverage', 'label' => 'Beverages',    'decimals' => 0],
         ] as $section)
         @php $sectionItems = $po->items->where('item_type', $section['type'])->values(); @endphp

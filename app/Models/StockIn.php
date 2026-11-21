@@ -45,7 +45,7 @@ class StockIn extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
-    /** Stock-ins of one item type ("rtc" raw meat / "beverage"), read from the stocked item */
+    /** Stock-ins of one item type ("rtc" raw material / "beverage"), read from the stocked item */
     public function scopeOfType(Builder $q, string $type): Builder
     {
         return $q->whereHas('inventoryItem', fn ($i) => $i->where('item_type', $type));

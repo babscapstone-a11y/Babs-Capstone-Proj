@@ -148,7 +148,7 @@
 
     @include('purchase-orders.partials.show-items', [
         'items' => $po->items->where('item_type', 'rtc'),
-        'title' => 'RTC Raw Meat Items', 'icon' => 'fa-drumstick-bite', 'decimals' => 2,
+        'title' => 'RTC Raw Materials', 'icon' => 'fa-drumstick-bite', 'decimals' => 2,
     ])
     @include('purchase-orders.partials.show-items', [
         'items' => $po->items->where('item_type', 'beverage'),

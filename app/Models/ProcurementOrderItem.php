@@ -117,6 +117,6 @@ class ProcurementOrderItem extends Model
 
     public function getTypeLabelAttribute(): string
     {
-        return $this->item_type === 'rtc' ? 'RTC Raw Meat' : 'Beverage';
+        return $this->item_type === 'rtc' ? 'RTC Raw Material' : 'Beverage';
     }
 }

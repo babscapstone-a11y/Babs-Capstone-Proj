@@ -44,7 +44,7 @@ class MenuItem extends Model
         return $this->belongsTo(Category::class);
     }
 
-    /** RTC stock (raw meat, portion, servings) — only for dishes tracked by RTC servings */
+    /** RTC stock (raw material, portion, servings) — only for dishes tracked by RTC servings */
     public function rtcStock(): HasOne
     {
         return $this->hasOne(MenuItemRtc::class);
@@ -56,7 +56,7 @@ class MenuItem extends Model
         return $this->hasOne(MenuItemBeverage::class);
     }
 
-    /** The raw meat the dish is prepared from (through menu_item_rtc) */
+    /** The raw material the dish is prepared from (through menu_item_rtc) */
     public function rtcItem(): HasOneThrough
     {
         return $this->hasOneThrough(InventoryItem::class, MenuItemRtc::class, 'menu_item_id', 'id', 'id', 'inventory_item_id');
@@ -128,7 +128,7 @@ class MenuItem extends Model
         return $this->rtcStock?->inventory_item_id;
     }
 
-    /** Portion of raw meat per serving, in rtc_unit */
+    /** Portion of raw material per serving, in rtc_unit */
     public function getRtcQuantityAttribute(): ?float
     {
         return $this->rtcStock?->portion_per_serving !== null ? (float) $this->rtcStock->portion_per_serving : null;
@@ -190,7 +190,7 @@ class MenuItem extends Model
     /**
      * Whether this dish's orderable quantity is capped by RTC servings stock:
      * food marked "Requires RTC servings" on Add/Edit Menu Item. Everything else
-     * (beverages, desserts and other dishes not made from converted raw meat) is unlimited.
+     * (beverages, desserts and other dishes not made from converted raw material) is unlimited.
      */
     public function isRtcTracked(): bool
     {

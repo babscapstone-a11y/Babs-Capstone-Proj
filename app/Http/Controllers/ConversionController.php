@@ -39,7 +39,7 @@ class ConversionController extends Controller
     }
 
     /**
-     * Converts one or more raw meats into RTC servings of a dish. Each meat line has its own raw
+     * Converts one or more raw materials into RTC servings of a dish. Each meat line has its own raw
      * quantity and portion per serving (kilogram meats: raw in kg, portion in grams; piece meats:
      * both in pieces). The dish gets as many servings as its scarcest meat allows; every line's
      * raw quantity is deducted as entered.
@@ -53,9 +53,9 @@ class ConversionController extends Controller
             'lines.*.raw_quantity'      => ['required', 'numeric', 'min:0.01'],
             'lines.*.portion_size'      => ['required', 'numeric', 'min:0.001'],
         ], [
-            'lines.required'                     => 'Add at least one raw meat item.',
-            'lines.*.inventory_item_id.required' => 'Select a raw meat item on every row.',
-            'lines.*.inventory_item_id.distinct' => 'The same raw meat item is selected more than once.',
+            'lines.required'                     => 'Add at least one raw material item.',
+            'lines.*.inventory_item_id.required' => 'Select a raw material item on every row.',
+            'lines.*.inventory_item_id.distinct' => 'The same raw material item is selected more than once.',
             'lines.*.raw_quantity.required'      => 'Enter the raw quantity to use on every row.',
             'lines.*.raw_quantity.min'           => 'Raw quantity to use must be greater than 0.',
             'lines.*.portion_size.required'      => 'Enter the portion size per serving on every row.',
@@ -73,7 +73,7 @@ class ConversionController extends Controller
                 $item = InventoryItem::whereKey($line['inventory_item_id'])->lockForUpdate()->firstOrFail();
 
                 if ($item->item_type !== 'rtc') {
-                    return ['error' => "{$item->item_name} is not a raw meat item and can't be converted."];
+                    return ['error' => "{$item->item_name} is not a raw material item and can't be converted."];
                 }
 
                 $rawUsed = (float) $line['raw_quantity'];

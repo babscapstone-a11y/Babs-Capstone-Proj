@@ -1,16 +1,16 @@
 {{--
-    One raw meat row of the Convert Raw Meat → RTC Servings form.
+    One raw material row of the Convert Raw Material → RTC Servings form.
     $index: row number in the lines[] array ('__I__' inside the <template> for new rows)
     $line:  previously entered values (old input), or [] for an empty row
 --}}
 <div class="cv-line" data-cv-line>
     <div class="cv-line-hd">
-        <label>Raw Meat Item <span style="color:var(--red-600)">*</span></label>
-        <button type="button" class="cv-remove" onclick="cvRemoveLine(this)" title="Remove this raw meat" aria-label="Remove this raw meat"><i class="fas fa-trash"></i></button>
+        <label>Raw Material Item <span style="color:var(--red-600)">*</span></label>
+        <button type="button" class="cv-remove" onclick="cvRemoveLine(this)" title="Remove this raw material" aria-label="Remove this raw material"><i class="fas fa-trash"></i></button>
     </div>
     <div class="field" style="margin-bottom:.75rem">
-        <select name="lines[{{ $index }}][inventory_item_id]" class="cv-item" data-searchable data-search-placeholder="Search raw meat items…" required onchange="cvUpdate()">
-            <option value="">Select raw meat item…</option>
+        <select name="lines[{{ $index }}][inventory_item_id]" class="cv-item" data-searchable data-search-placeholder="Search raw material items…" required onchange="cvUpdate()">
+            <option value="">Select raw material item…</option>
             @foreach($rawItems as $item)
             <option value="{{ $item->id }}" data-qty="{{ (float) $item->quantity }}" data-unit="{{ $item->unit }}"
                 {{ (string) ($line['inventory_item_id'] ?? '') === (string) $item->id ? 'selected' : '' }}>

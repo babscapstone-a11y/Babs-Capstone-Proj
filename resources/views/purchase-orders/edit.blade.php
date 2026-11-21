@@ -157,7 +157,7 @@
         @if($rtcItems->isNotEmpty())
         <div class="card">
             <div class="card-hd">
-                <h3><i class="fas fa-drumstick-bite"></i> RTC Raw Meat Items</h3>
+                <h3><i class="fas fa-drumstick-bite"></i> RTC Raw Materials</h3>
                 <span style="font-size:.78rem;color:var(--muted)">{{ $rtcItems->count() }} item(s)</span>
             </div>
             <div class="tbl-wrap">

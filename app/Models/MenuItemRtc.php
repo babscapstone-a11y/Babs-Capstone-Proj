@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * RTC stock of a dish (subtype of `menu_items`): the raw meat it's prepared from, how much of it
+ * RTC stock of a dish (subtype of `menu_items`): the raw material it's prepared from, how much of it
  * goes into one serving, and the ready-to-cook servings in stock. Only dishes tracked by RTC
  * servings have a row; dishes without one are unlimited.
  *
@@ -29,7 +29,7 @@ class MenuItemRtc extends Model
         return $this->belongsTo(MenuItem::class);
     }
 
-    /** The raw meat the dish is prepared from */
+    /** The raw material the dish is prepared from */
     public function inventoryItem(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class);

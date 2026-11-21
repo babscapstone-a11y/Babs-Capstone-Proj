@@ -137,7 +137,7 @@ class InventoryItem extends Model
     }
 
     /* ── Relationships ── */
-    /** Dishes prepared from this raw meat (through menu_item_rtc) */
+    /** Dishes prepared from this raw material (through menu_item_rtc) */
     public function menuItems(): HasManyThrough
     {
         return $this->hasManyThrough(MenuItem::class, MenuItemRtc::class, 'inventory_item_id', 'id', 'id', 'menu_item_id');
@@ -148,7 +148,7 @@ class InventoryItem extends Model
         return $this->hasMany(StockIn::class);
     }
 
-    /** The RTC conversions this raw meat was used in (one detail row each) */
+    /** The RTC conversions this raw material was used in (one detail row each) */
     public function rtcConversionDetails(): HasMany
     {
         return $this->hasMany(RtcConversionDetail::class);

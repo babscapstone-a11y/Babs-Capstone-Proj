@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Raw Meats')
+@section('title', 'Raw Materials')
 
 @section('styles')
 <style>
@@ -53,8 +53,8 @@
     {{-- Header --}}
     <div class="page-header">
         <div>
-            <div class="page-title"><i class="fas fa-drumstick-bite"></i> Raw Meats</div>
-            <div class="page-sub">Track raw meat stock levels and thresholds</div>
+            <div class="page-title"><i class="fas fa-drumstick-bite"></i> Raw Materials</div>
+            <div class="page-sub">Track raw material stock levels and thresholds</div>
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <a href="{{ route('inventory.index') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a>
@@ -66,7 +66,7 @@
 
     {{-- Stats --}}
     <div class="stat-grid">
-        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-list"></i></div><div class="stat-value">{{ $totalRtc }}</div><div class="stat-label">Total RTC Items</div></div>
+        <div class="stat-card"><div class="stat-icon blue"><i class="fas fa-list"></i></div><div class="stat-value">{{ $totalRtc }}</div><div class="stat-label">Total Raw Materials</div></div>
         <div class="stat-card"><div class="stat-icon amber"><i class="fas fa-triangle-exclamation"></i></div><div class="stat-value">{{ $lowStock }}</div><div class="stat-label">Low Stock</div></div>
         <div class="stat-card"><div class="stat-icon red"><i class="fas fa-circle-xmark"></i></div><div class="stat-value">{{ $outOfStock }}</div><div class="stat-label">Out of Stock</div></div>
     </div>
@@ -101,8 +101,8 @@
 </div>
 
 @include('inventory.partials.adjust-modal', [
-    'field' => 'inventory_item_id', 'itemLabel' => 'Raw Meat Item', 'options' => $adjustOptions,
-    'decimals' => 2, 'searchHint' => 'Search raw meat items…',
+    'field' => 'inventory_item_id', 'itemLabel' => 'Raw Material Item', 'options' => $adjustOptions,
+    'decimals' => 2, 'searchHint' => 'Search raw material items…',
 ])
 @endsection
 
