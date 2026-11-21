@@ -556,6 +556,40 @@ class CashierController extends Controller
         return view('cashier.receipt', compact('payment'));
     }
 
+    /**
+     * GET /cashier/orders/{order}/bill?discount_id= — the printable bill handed to the table
+     * before paying. Totals are worked out with the same rules as the payment itself
+     * (resolveDiscount), for the discount currently picked on the billing screen. A discount
+     * that can't apply yet (e.g. a special discount still awaiting approval) is left off.
+     * Nothing is saved: the Invoice here is only used for its VAT/total calculations.
+     */
+    public function bill(Request $request, Order $order): View
+    {
+        $order->load(['details', 'customer', 'walkInOrder.placedBy', 'onlineOrder']);
+
+        $subtotal = (float) $order->details->sum('subtotal');
+        $discountId = $request->integer('discount_id') ?: null;
+        $resolved = $this->resolveDiscount($discountId, $subtotal, $order);
+        if ($resolved['error']) {
+            $resolved = ['discount' => null, 'discountAmount' => 0.0, 'vatExemption' => 0.0];
+        }
+
+        $finalTotal = max(round($subtotal - $resolved['vatExemption'] - $resolved['discountAmount'], 2), 0);
+
+        $invoice = (new Invoice)->forceFill([
+            'subtotal'        => $subtotal,
+            'discount_amount' => $resolved['discountAmount'],
+            'service_charge'  => 0,
+            'final_total'     => $finalTotal,
+        ]);
+        $invoice->setRelation('discount', $resolved['discount']);
+
+        $paidOnline = $order->amountPaidOnline();
+        $balanceDue = max(round($finalTotal - $paidOnline, 2), 0);
+
+        return view('cashier.bill', compact('order', 'invoice', 'paidOnline', 'balanceDue'));
+    }
+
     /* ── Shared billing helpers ── */
 
     /**

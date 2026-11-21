@@ -173,6 +173,7 @@ Route::middleware(['auth', 'cashier'])->prefix('cashier')->name('cashier.')->gro
     Route::get('/billing',   [CashierController::class, 'billing'])       ->name('billing');
     Route::get('/orders',    [CashierController::class, 'orders'])        ->name('orders.index');
     Route::get('/orders/{order}', [CashierController::class, 'showOrder'])->name('orders.show');
+    Route::get('/orders/{order}/bill', [CashierController::class, 'bill'])->name('orders.bill');
     Route::post('/orders/{order}/payment', [CashierController::class, 'processPayment'])->name('orders.pay');
     Route::post('/orders/{order}/settle-prepaid', [CashierController::class, 'settlePrepaid'])->name('orders.settle-prepaid');
     Route::get('/discounts', [CashierController::class, 'discounts'])     ->name('discounts.index');

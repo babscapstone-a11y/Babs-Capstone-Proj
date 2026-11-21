@@ -206,7 +206,13 @@
 
     <!-- ── Right Panel: Billing Summary ── -->
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><i class="fas fa-calculator"></i> Billing Summary</h3></div>
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-calculator"></i> Billing Summary</h3>
+            {{-- Bill for the table before paying; shown only while an order is ready to bill --}}
+            <button type="button" class="btn btn-outline" id="printBillBtn" onclick="openBillModal()" style="display:none;padding:.4rem .85rem;font-size:.8rem">
+                <i class="fas fa-print"></i> Print Bill
+            </button>
+        </div>
         <div class="card-body" id="billingPanel">
             <div class="empty-left"><i class="fas fa-hand-pointer"></i>No order selected yet.</div>
         </div>
@@ -367,6 +373,7 @@
 
     async function renderBillingPanel(order) {
         const panel = document.getElementById('billingPanel');
+        setPrintBillVisible(false);   // shown again below once the payment form is up
 
         if (!order.is_awaiting_payment) {
             panel.innerHTML = `
@@ -499,6 +506,7 @@
             </div>
         `;
 
+        setPrintBillVisible(true);
         document.getElementById('discountSelect').addEventListener('change', onDiscountSelectChange);
         // Amount Received: at most 6 digits before the decimal point and 2 after (max ₱999,999.99).
         // A number box ignores maxlength, so extra digits are trimmed as they're typed.
@@ -759,6 +767,7 @@
         stopSpecialDiscountPolling();
         specialDiscountState = null;
         currentOrder = null;
+        setPrintBillVisible(false);
         document.getElementById('orderDetailBox').style.display = 'none';
         document.getElementById('orderDetailBox').innerHTML = '';
         document.getElementById('emptyLeft').style.display = 'block';
@@ -1039,10 +1048,19 @@
 
     /* ── Receipt pop-up ── the receipt page loads inside the billing page (pop-up mode) and is
        printed from there, so printing never opens another tab. */
-    function openReceiptModal(receiptUrl) {
+    // kind: 'receipt' (after paying) or 'bill' (before paying) — same pop-up, different labels
+    let slipKind = 'receipt';
+
+    function openReceiptModal(receiptUrl, kind = 'receipt') {
         const frame = document.getElementById('receiptFrame');
         const url = new URL(receiptUrl, window.location.origin);
         url.searchParams.set('embed', '1');
+
+        slipKind = kind;
+        const label = kind === 'bill' ? 'Bill' : 'Receipt';
+        document.getElementById('receiptModalTitle').innerHTML = `<i class="fas fa-${kind === 'bill' ? 'file-invoice' : 'receipt'}"></i> ${label}`;
+        document.getElementById('receiptPrintBtn').innerHTML = `<i class="fas fa-print"></i> Print ${label}`;
+        document.getElementById('receiptLoading').innerHTML = `<span class="spin dark"></span> Loading ${label.toLowerCase()}...`;
 
         document.getElementById('receiptLoading').style.display = 'flex';
         frame.style.height = '';   // back to the starting height while the next receipt loads
@@ -1123,10 +1141,10 @@
         btn.innerHTML = '<span class="spin"></span> Printing...';
         try {
             await ThermalPrinter.printReceipt(document.getElementById('receiptFrame').contentWindow);
-            showToast('Receipt sent to the printer.', 'success');
+            showToast((slipKind === 'bill' ? 'Bill' : 'Receipt') + ' sent to the printer.', 'success');
         } catch (err) {
             const message = err.name === 'NotFoundError'
-                ? 'No printer was chosen. Click Print Receipt again and pick the thermal printer in the box that appears.'
+                ? `No printer was chosen. Click Print ${slipKind === 'bill' ? 'Bill' : 'Receipt'} again and pick the thermal printer in the box that appears.`
                 : err.name === 'PrinterBusyError'
                     ? err.message
                     : 'Could not print: ' + err.message;
@@ -1152,6 +1170,21 @@
         if (e.key === 'Escape' && document.getElementById('receiptModal').classList.contains('open')) closeReceiptModal();
     });
 
+    /* ── Print Bill ── the bill for the table before paying, with the discount picked right now */
+    const BILL_URL_BASE = @json(url('/cashier/orders'));
+
+    function setPrintBillVisible(show) {
+        document.getElementById('printBillBtn').style.display = show ? '' : 'none';
+    }
+
+    function openBillModal() {
+        if (!currentOrder) return;
+        const discount = currentDiscount();
+        const url = new URL(`${BILL_URL_BASE}/${currentOrder.id}/bill`, window.location.origin);
+        if (discount) url.searchParams.set('discount_id', discount.id);
+        openReceiptModal(url.toString(), 'bill');
+    }
+
     function renderPaymentSuccess(receiptUrl) {
         document.getElementById('billingPanel').innerHTML = `
             <div class="receipt-success">
@@ -1167,6 +1200,7 @@
         document.getElementById('orderDetailBox').style.display = 'none';
         document.getElementById('emptyLeft').style.display = 'block';
         currentOrder = null;
+        setPrintBillVisible(false);
     }
 
     /* ── Keep the board live without a manual page refresh ──
