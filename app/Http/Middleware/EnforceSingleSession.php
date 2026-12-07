@@ -32,7 +32,7 @@ class EnforceSingleSession
                 break;
             }
 
-            if (SingleSession::isAlive($owner)) {
+            if (SingleSession::isAlive($owner, $user)) {
                 // Not logout(): that would reset the account's remember token and sign the
                 // other device out of "Remember me" too. Just drop this session and its cookie.
                 $request->session()->invalidate();
