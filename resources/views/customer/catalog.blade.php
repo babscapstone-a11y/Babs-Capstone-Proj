@@ -271,7 +271,21 @@
     backdrop-filter: blur(8px);
 }
 .stock-low { background: rgba(245,158,11,.9); color: #fff; }
-.stock-out { background: rgba(107,114,128,.92); color: #fff; }
+
+/* Sold-out cards are faded and can't be opened, like on the Food Server screen.
+   The fade goes on the card's contents because the card's fade-in animation
+   keeps its own opacity at 1. */
+.menu-card-disabled { cursor: default; }
+.menu-card-disabled .card-img,
+.menu-card-disabled .card-body { opacity: .68; }
+.menu-card-disabled:hover { transform: none; box-shadow: var(--shadow-sm); }
+.menu-card-disabled:hover .card-img img { transform: none; }
+.card-unavailable-overlay {
+    position: absolute; inset: 0; background: rgba(17,24,39,0.55);
+    display: flex; align-items: center; justify-content: center; padding: .5rem;
+}
+.badge { display: inline-flex; align-items: center; gap: .3rem; border-radius: 50px; font-size: .68rem; font-weight: 700; padding: .22rem .6rem; white-space: nowrap; }
+.badge-avail-no { background: rgba(255,255,255,0.92); color: #4B5563; }
 
 .card-body { padding: .85rem; }
 .card-category { font-size: .71rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .2rem; }

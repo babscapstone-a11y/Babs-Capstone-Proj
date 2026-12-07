@@ -3,8 +3,9 @@
     $availableStock = $item->available_stock;
     $soldOut        = $stockStatus === 'out_of_stock';
 @endphp
-<article class="menu-card"
+<article class="menu-card {{ $soldOut ? 'menu-card-disabled' : '' }}"
     data-search="{{ Str::lower($item->menu_name . ' ' . ($item->description ?? '') . ' ' . ($item->category?->category_name ?? 'Uncategorized')) }}"
+    @unless($soldOut)
     onclick="openItemModal(
         {{ $item->id }},
         {{ Js::from($item->menu_name) }},
@@ -18,6 +19,7 @@
     role="button" tabindex="0"
     aria-label="View {{ $item->menu_name }} details"
     onkeypress="if(event.key==='Enter') this.click();"
+    @endunless
 >
     <div class="card-img">
         @if($item->image)
@@ -30,8 +32,10 @@
         <span class="card-type-badge {{ $item->isBeverage() ? 'badge-beverage' : 'badge-food' }}">
             {{ $item->isBeverage() ? 'Beverage' : 'Food' }}
         </span>
-        @if($stockStatus === 'out_of_stock')
-        <span class="card-stock-badge stock-out">Sold Out</span>
+        @if($soldOut)
+        <div class="card-unavailable-overlay">
+            <span class="badge badge-avail-no"><i class="fas fa-circle" style="font-size:.45rem"></i> Sold Out</span>
+        </div>
         @elseif($stockStatus === 'low_stock')
         <span class="card-stock-badge stock-low">Low Stock</span>
         @endif
