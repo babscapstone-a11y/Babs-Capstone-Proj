@@ -35,5 +35,6 @@
                 {{ $slot }}
             </main>
         </div>
+    @include('partials.idle-logout')
     </body>
 </html>

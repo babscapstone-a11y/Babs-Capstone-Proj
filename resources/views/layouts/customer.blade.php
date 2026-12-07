@@ -163,5 +163,6 @@ document.getElementById('confirmModal').addEventListener('click', function (e) {
 </script>
 
 @yield('scripts')
+@include('partials.idle-logout')
 </body>
 </html>

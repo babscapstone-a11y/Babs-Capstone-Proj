@@ -474,7 +474,9 @@
             <div class="card-divider" aria-hidden="true"></div>
 
             <!-- Session status (Breeze) -->
-            <x-auth-session-status class="mb-3" :status="session('status')" />
+            <x-auth-session-status class="mb-3" :status="session('status') ?? (request()->boolean('idle')
+                ? 'You were logged out after ' . (int) config('session.lifetime') . ' minutes of inactivity. Please log in again.'
+                : null)" />
 
             <form method="POST" action="{{ route('login') }}" id="loginForm" novalidate>
                 @csrf

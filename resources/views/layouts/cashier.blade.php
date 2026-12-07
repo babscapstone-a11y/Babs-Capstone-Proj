@@ -328,5 +328,6 @@
     </script>
 
     @yield('scripts')
+@include('partials.idle-logout')
 </body>
 </html>
